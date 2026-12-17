@@ -1,0 +1,81 @@
+PFSENSE CONFIG AUDITOR - RUNBOOK
+===============================
+Script: pfsense_config_auditor.py, version 0.1.0
+Audience: the system administrator who examines a pfSense configuration.
+All examples use placeholder values, such as 192.0.2.0/24 and config-example.xml.
+
+1. PURPOSE AND LIMITS
+---------------------
+The script reads one exported pfSense config.xml file. It writes a plain-text
+report of settings that can be a risk. The script does not connect to a firewall
+and does not change the file.
+Limits:
+- A finding is a hint for a review. It is not proof of a weakness.
+- The script examines filter rules, aliases, interfaces and NAT port forwards.
+  It does not examine VPN, packages or certificates.
+- The report does not contain password hashes, private keys or pre-shared keys.
+
+2. BEFORE YOU START
+-------------------
+2.1 Make sure that Python 3.8 or a subsequent version is installed:
+      python3 --version
+2.2 Make sure that you have permission to examine the firewall configuration.
+2.3 Keep the exported config.xml file in a directory that only you can read.
+    The file can contain secrets.
+
+3. EXPORT THE CONFIGURATION
+---------------------------
+3.1 Log on to the pfSense web interface.
+3.2 Go to Diagnostics > Backup & Restore.
+3.3 Do not select the option to skip the packages, if you want a full file.
+    The script does not use the package data.
+3.4 Click Download configuration as XML.
+3.5 Move the file to the computer where the script is installed.
+
+4. RUN THE SCRIPT
+-----------------
+4.1 To write the report to the screen:
+      python3 pfsense_config_auditor.py config-example.xml
+4.2 To write the report to a file:
+      python3 pfsense_config_auditor.py config-example.xml --output report.txt
+4.3 To use different settings, copy conf/auditor.conf.example, change the
+    values, and add the option:
+      python3 pfsense_config_auditor.py config-example.xml --config auditor.conf
+    The settings are:
+      ADMIN_PORTS=22,80,443   Ports that give administrative access.
+      WAN_INTERFACES=wan      Interface names that are WAN interfaces.
+      STALE_DAYS=0            0 = do not check the age of a rule.
+      BROAD_PREFIX_MAX=8      A network of /8 or shorter is a broad network.
+
+5. EXAMINE THE EXIT CODE
+------------------------
+    echo $?
+    0  The script wrote the report. The report has no HIGH finding.
+    1  The script wrote the report. The report has one or more HIGH findings.
+    2  An input error or a usage error occurred. Read the error message.
+
+6. READ THE REPORT
+------------------
+6.1 Make sure that the header shows the correct input file name and SHA-256.
+6.2 Read the SUMMARY section. It shows the number of findings for each severity
+    and for each check (F1 to F10).
+6.3 Read the FINDINGS section. The findings are in the sequence HIGH, MEDIUM,
+    LOW. Each finding shows the rule or alias, the tracker ID if available, and
+    the reason.
+6.4 Read the SKIPPED section. It shows the parts of the configuration that the
+    script could not read.
+6.5 Read the CAVEATS section.
+6.6 Examine each finding in the pfSense web interface. Make the necessary
+    change on the firewall only after the applicable approval.
+
+7. AFTER THE EXAMINATION
+------------------------
+7.1 Delete the exported config.xml file when you do not need it, or keep it in
+    a directory that only you can read.
+7.2 Keep the report with your records.
+
+8. TESTS
+--------
+8.1 From the repository directory, run:
+      python3 -m unittest discover -s tests -v
+    The tests use synthetic configuration files only.

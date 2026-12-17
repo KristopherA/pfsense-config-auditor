@@ -1,0 +1,94 @@
+<?xml version="1.0"?>
+<pfsense>
+  <version>23.9</version>
+  <system>
+    <hostname>fw-example</hostname>
+    <domain>example.test</domain>
+    <webgui><protocol>https</protocol></webgui>
+    <ssh><enable>enabled</enable></ssh>
+    <user>
+      <name>admin</name>
+      <bcrypt-hash>FAKE-PASSWORD-HASH-PLACEHOLDER</bcrypt-hash>
+    </user>
+  </system>
+  <interfaces>
+    <wan><if>em0</if><descr>WAN</descr><ipaddr>203.0.113.2</ipaddr></wan>
+    <lan><if>em1</if><descr>LAN</descr><ipaddr>192.0.2.1</ipaddr></lan>
+  </interfaces>
+  <cert><refid>abc</refid><prv>FAKE-PRIVATE-KEY-PLACEHOLDER</prv></cert>
+  <ipsec><phase1><pre-shared-key>FAKE-PSK-PLACEHOLDER</pre-shared-key></phase1></ipsec>
+  <aliases>
+    <alias><name>WEB_HOSTS</name><type>host</type><address>192.0.2.10 192.0.2.11</address></alias>
+    <alias><name>OLD_NETS</name><type>network</type><address>198.51.100.0/24</address></alias>
+    <alias><name>NESTED</name><type>network</type><address>OLD_NETS</address></alias>
+  </aliases>
+  <filter>
+    <rule>
+      <type>pass</type><interface>lan</interface>
+      <source><any/></source><destination><any/></destination>
+      <descr>Allow all on LAN</descr><tracker>1000000001</tracker>
+    </rule>
+    <rule>
+      <type>pass</type><interface>wan</interface><protocol>tcp</protocol>
+      <source><any/></source><destination><any/></destination>
+      <descr>WAN open tcp</descr><tracker>1000000002</tracker>
+    </rule>
+    <rule>
+      <type>pass</type><interface>lan</interface><protocol>tcp</protocol>
+      <source><address>198.51.100.0/8</address></source>
+      <destination><address>192.0.2.10</address><port>8443</port></destination>
+      <descr>Broad source</descr><tracker>1000000003</tracker>
+    </rule>
+    <rule>
+      <type>pass</type><interface>wan</interface><protocol>tcp</protocol>
+      <source><any/></source>
+      <destination><network>wanip</network><port>22</port></destination>
+      <descr>SSH from internet</descr><tracker>1000000004</tracker>
+    </rule>
+    <rule>
+      <type>pass</type><interface>lan</interface><protocol>udp</protocol>
+      <source><network>lan</network></source>
+      <destination><address>192.0.2.53</address><port>53</port></destination>
+      <descr>old dns test rule</descr><disabled/>
+    </rule>
+    <rule>
+      <type>block</type><interface>lan</interface><protocol>tcp</protocol>
+      <source><any/></source>
+      <destination><address>WEB_HOSTS</address><port>8080</port></destination>
+      <descr>Block web hosts 8080</descr><tracker>1000000006</tracker>
+    </rule>
+    <rule>
+      <type>pass</type><interface>lan</interface><protocol>tcp</protocol>
+      <source><address>192.0.2.20</address></source>
+      <destination><address>192.0.2.10</address><port>8080</port></destination>
+      <descr>Allow one host 8080</descr><tracker>1000000007</tracker>
+    </rule>
+    <rule>
+      <type>pass</type><interface>lan</interface><protocol>tcp</protocol>
+      <source><address>192.0.2.30</address></source>
+      <destination><address>192.0.2.40</address><port>9000</port></destination>
+      <descr>App copy A</descr><tracker>1000000008</tracker>
+    </rule>
+    <rule>
+      <type>pass</type><interface>lan</interface><protocol>tcp</protocol>
+      <source><address>192.0.2.30</address></source>
+      <destination><address>192.0.2.40</address><port>9000</port></destination>
+      <descr>App copy B</descr><tracker>1000000009</tracker>
+    </rule>
+    <rule>
+      <type>pass</type><interface>lan</interface><protocol>tcp</protocol>
+      <source><network>lan</network></source>
+      <destination><address>NESTED</address><port>443</port></destination>
+      <descr>LAN to nested alias</descr>
+    </rule>
+  </filter>
+  <nat>
+    <rule>
+      <interface>wan</interface><protocol>tcp</protocol>
+      <source><any/></source>
+      <destination><network>wanip</network><port>443</port></destination>
+      <target>192.0.2.10</target><local-port>443</local-port>
+      <descr>Forward HTTPS</descr>
+    </rule>
+  </nat>
+</pfsense>

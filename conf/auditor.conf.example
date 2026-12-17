@@ -1,0 +1,9 @@
+# pfsense-config-auditor settings (key=value). Copy this file and pass it with --config.
+# Ports that give administrative access (F4).
+ADMIN_PORTS=22,80,443
+# Interface names that count as WAN, comma list.
+WAN_INTERFACES=wan
+# Rule age in days. 0 means: do not check rule age.
+STALE_DAYS=0
+# A source or destination network with this prefix or shorter counts as broad (F3).
+BROAD_PREFIX_MAX=8

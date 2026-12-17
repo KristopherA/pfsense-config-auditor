@@ -1,0 +1,36 @@
+<?xml version="1.0"?>
+<pfsense>
+  <version>23.9</version>
+  <system>
+    <hostname>fw-example</hostname>
+    <domain>example.test</domain>
+    <webgui><protocol>https</protocol></webgui>
+    <user><name>admin</name><bcrypt-hash>FAKE-PASSWORD-HASH-PLACEHOLDER</bcrypt-hash></user>
+  </system>
+  <interfaces>
+    <wan><if>em0</if><descr>WAN</descr><ipaddr>203.0.113.2</ipaddr></wan>
+    <lan><if>em1</if><descr>LAN</descr><ipaddr>192.0.2.1</ipaddr></lan>
+  </interfaces>
+  <aliases>
+    <alias><name>WEB_HOSTS</name><type>host</type><address>192.0.2.10 192.0.2.11</address></alias>
+  </aliases>
+  <filter>
+    <rule>
+      <type>pass</type><interface>lan</interface><protocol>tcp</protocol>
+      <source><network>lan</network></source>
+      <destination><address>WEB_HOSTS</address><port>443</port></destination>
+      <descr>LAN to web hosts</descr><tracker>2000000001</tracker>
+    </rule>
+    <rule>
+      <type>pass</type><interface>lan</interface><protocol>udp</protocol>
+      <source><network>lan</network></source>
+      <destination><network>lanip</network><port>53</port></destination>
+      <descr>LAN DNS</descr><tracker>2000000002</tracker>
+    </rule>
+    <rule>
+      <type>block</type><interface>wan</interface>
+      <source><any/></source><destination><any/></destination>
+      <descr>Default deny WAN</descr><tracker>2000000003</tracker>
+    </rule>
+  </filter>
+</pfsense>

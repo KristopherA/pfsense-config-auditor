@@ -1,0 +1,107 @@
+PFSENSE CONFIG AUDIT REPORT
+===========================
+Input file:     risky-config.xml
+Input SHA-256:  222a90154736e26fe8a688db8bb792f44462c16843f29509ee3239f760552b0e
+Config version: 23.9
+Run time:       2026-12-17 01:53:51 UTC
+Script version: pfsense_config_auditor.py 0.1.0
+Settings:       ADMIN_PORTS=22,80,443 WAN_INTERFACES=wan STALE_DAYS=0 BROAD_PREFIX_MAX=8
+
+SUMMARY
+-------
+HIGH   6
+MEDIUM 8
+LOW    3
+F1 Broad allow              1
+F10 Duplicate rule           1
+F2 Broad allow on WAN       1
+F3 Broad network            1
+F4 WAN-exposed admin port   2
+F5 WAN-exposed web admin    3
+F6 Unused alias             0
+F7 Disabled rule            1
+F8 Stale rule               1
+F9 Shadowed rule            6
+
+FINDINGS
+--------
+[HIGH] F1 Broad allow
+  Item:   rule #1 "Allow all on LAN" tracker 1000000001 interface lan
+  Reason: pass rule with protocol any, source any and destination any
+
+[HIGH] F2 Broad allow on WAN
+  Item:   rule #2 "WAN open tcp" tracker 1000000002 interface wan
+  Reason: pass rule on a WAN interface with source any and destination any
+
+[HIGH] F4 WAN-exposed admin port
+  Item:   rule #4 "SSH from internet" tracker 1000000004 interface wan
+  Reason: WAN pass rule from source any allows admin port(s) 22
+
+[HIGH] F4 WAN-exposed admin port
+  Item:   NAT port forward #1 "Forward HTTPS" interface wan
+  Reason: WAN port forward to admin port(s) 443 (target 192.0.2.10)
+
+[HIGH] F9 Shadowed rule
+  Item:   rule #6 "Block web hosts 8080" tracker 1000000006 interface lan
+  Reason: covered by earlier pass rule #1 "Allow all on LAN" tracker 1000000001 interface lan on interface lan with the opposite action
+
+[HIGH] F9 Shadowed rule
+  Item:   rule #7 "Allow one host 8080" tracker 1000000007 interface lan
+  Reason: covered by earlier block rule #6 "Block web hosts 8080" tracker 1000000006 interface lan on interface lan with the opposite action
+
+[MEDIUM] F3 Broad network
+  Item:   rule #3 "Broad source" tracker 1000000003 interface lan
+  Reason: source 198.51.100.0/8 has prefix /8 (/8 or shorter is broad)
+
+[MEDIUM] F5 WAN-exposed web admin
+  Item:   rule #2 "WAN open tcp" tracker 1000000002 interface wan
+  Reason: WAN pass rule can reach the web GUI (port 443), which is enabled
+
+[MEDIUM] F5 WAN-exposed web admin
+  Item:   rule #2 "WAN open tcp" tracker 1000000002 interface wan
+  Reason: WAN pass rule can reach the SSH (port 22), which is enabled
+
+[MEDIUM] F5 WAN-exposed web admin
+  Item:   rule #4 "SSH from internet" tracker 1000000004 interface wan
+  Reason: WAN pass rule can reach the SSH (port 22), which is enabled
+
+[MEDIUM] F9 Shadowed rule
+  Item:   rule #3 "Broad source" tracker 1000000003 interface lan
+  Reason: covered by earlier pass rule #1 "Allow all on LAN" tracker 1000000001 interface lan on interface lan
+
+[MEDIUM] F9 Shadowed rule
+  Item:   rule #8 "App copy A" tracker 1000000008 interface lan
+  Reason: covered by earlier pass rule #1 "Allow all on LAN" tracker 1000000001 interface lan on interface lan
+
+[MEDIUM] F9 Shadowed rule
+  Item:   rule #10 "LAN to nested alias" interface lan
+  Reason: covered by earlier pass rule #1 "Allow all on LAN" tracker 1000000001 interface lan on interface lan
+
+[MEDIUM] F9 Shadowed rule
+  Item:   rule #4 "SSH from internet" tracker 1000000004 interface wan
+  Reason: covered by earlier pass rule #2 "WAN open tcp" tracker 1000000002 interface wan on interface wan
+
+[LOW] F10 Duplicate rule
+  Item:   rule #9 "App copy B" tracker 1000000009 interface lan
+  Reason: duplicate of rule #8 "App copy A" tracker 1000000008 interface lan on interface lan
+
+[LOW] F7 Disabled rule
+  Item:   rule #5 "old dns test rule" interface lan
+  Reason: rule is disabled
+
+[LOW] F8 Stale rule
+  Item:   rule #5 "old dns test rule" interface lan
+  Reason: rule is disabled; description contains "test", "old"
+
+
+SKIPPED
+-------
+Nothing skipped.
+
+CAVEATS
+-------
+- Findings are hints for review, not proof of a weakness.
+- Only filter rules, aliases, interfaces and NAT port forwards are audited.
+- VPN, packages and certificates are not audited.
+- Password hashes, private keys and pre-shared keys are never written to this report.
+- Rule age is not checked unless the config has a rule timestamp and STALE_DAYS > 0.
